@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menú de servicios SOC WIND</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: cabecera con búsqueda y pestañas; vista única con herramientas a la izquierda y panel de resumen a la derecha en pantallas anchas. */
+:root{
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --bg:#F2F5F7;
+  --surface:#FFFFFF;
+  --surface-2:#E9EEF2;
+  --ink:#13202B;
+  --ink-2:#4A5A68;
+  --line:#D5DDE4;
+  --accent:#0B6E75;
+  --accent-ink:#FFFFFF;
+  --accent-soft:#DAEEF0;
+  --p1:#B3261E; --p1-bg:#FBE6E4;
+  --p2:#B35500; --p2-bg:#FDEBD8;
+  --p3:#7D6200; --p3-bg:#FBF1CC;
+  --p4:#2B7A5B; --p4-bg:#DEF1E8;
+  --warn-bg:#FFF3CF; --warn-ink:#4F3C00; --warn-line:#E8D184;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1820; --surface:#14232E; --surface-2:#1B2F3D;
+    --ink:#E4ECF2; --ink-2:#9DB0BF; --line:#2A3D4B;
+    --accent:#55C2CB; --accent-ink:#06262A; --accent-soft:#12383F;
+    --p1:#FF8F85; --p1-bg:#3A1B1A;
+    --p2:#FFB36B; --p2-bg:#3A2713;
+    --p3:#E8CB52; --p3-bg:#352E10;
+    --p4:#74D3A8; --p4-bg:#14332A;
+    --warn-bg:#352D10; --warn-ink:#EBD9A0; --warn-line:#5A4D1C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1820; --surface:#14232E; --surface-2:#1B2F3D;
+  --ink:#E4ECF2; --ink-2:#9DB0BF; --line:#2A3D4B;
+  --accent:#55C2CB; --accent-ink:#06262A; --accent-soft:#12383F;
+  --p1:#FF8F85; --p1-bg:#3A1B1A;
+  --p2:#FFB36B; --p2-bg:#3A2713;
+  --p3:#E8CB52; --p3-bg:#352E10;
+  --p4:#74D3A8; --p4-bg:#14332A;
+  --warn-bg:#352D10; --warn-ink:#EBD9A0; --warn-line:#5A4D1C;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.2;margin:0}
+p{margin:0}
+ul{margin:0;padding:0}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.mono{font-family:var(--font-mono);font-size:.8125rem}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* Cabecera */
+.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.top-inner{display:flex;flex-direction:column;gap:14px;padding-top:24px;padding-bottom:14px}
+.eyebrow{color:var(--accent);letter-spacing:.04em}
+h1{font-size:clamp(1.6rem,4.2vw,2.25rem);font-weight:700;letter-spacing:-.01em}
+.lead{color:var(--ink-2);max-width:68ch}
+.draft{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-radius:8px;padding:10px 12px;font-size:.9rem;max-width:80ch}
+.draft strong{font-weight:600;white-space:nowrap}
+.search{position:relative;max-width:560px}
+.search input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:1rem}
+.search input::placeholder{color:var(--ink-2)}
+.sr{position:absolute;left:-9999px}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:0 16px;max-width:1120px;margin:0 auto;scrollbar-width:thin}
+.tabs a{flex:0 0 auto;padding:12px 14px;text-decoration:none;color:var(--ink-2);font-weight:500;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+
+/* Contenido */
+main{padding:24px 0 40px}
+main:focus{outline:none}
+.view-head{display:flex;flex-direction:column;gap:4px;margin-bottom:18px}
+.view-head h2{font-size:1.5rem}
+.sub{color:var(--ink-2);max-width:70ch}
+.split{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:920px){.split{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px}
+@media (min-width:920px){.panel.sticky{position:sticky;top:16px}}
+.panel h3{font-size:1.05rem}
+.stack{display:flex;flex-direction:column;gap:16px}
+.cards{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.h3-lg{font-size:1.25rem}
+
+/* Tarjetas de servicio */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.card h3{font-size:1.15rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{background:var(--surface-2);color:var(--ink-2);padding:2px 8px;border-radius:4px;white-space:nowrap}
+.btn{border:1px solid var(--accent);background:transparent;color:var(--accent);padding:8px 14px;border-radius:8px;font-weight:600;cursor:pointer;min-height:40px}
+.btn:hover{background:var(--accent-soft)}
+.btn[aria-pressed="true"],.btn.solid{background:var(--accent);color:var(--accent-ink)}
+.btn.solid:hover,.btn[aria-pressed="true"]:hover{filter:brightness(1.08);background:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.checks{list-style:none;display:flex;flex-direction:column;gap:6px}
+.checks li{position:relative;padding-left:22px}
+.checks li::before{content:"";position:absolute;left:2px;top:.5em;width:10px;height:5px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;color:var(--accent);padding:2px 0}
+details[open] summary{margin-bottom:8px}
+.two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:560px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.two h4{font-size:.8125rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);margin-bottom:6px}
+.two ul{list-style:none;display:flex;flex-direction:column;gap:4px;font-size:.95rem}
+.two li::before{content:"– ";color:var(--ink-2)}
+
+/* Panel de solicitud */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--accent-soft);color:var(--accent);padding:3px 10px;border-radius:999px;font-size:.875rem;font-weight:500}
+textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px;font-family:var(--font-mono);font-size:.8125rem;line-height:1.5;resize:vertical}
+.hint{color:var(--ink-2);font-size:.875rem}
+.empty{border:1px dashed var(--line);border-radius:8px;padding:12px;color:var(--ink-2);font-size:.9rem}
+
+/* Severidades */
+.sev{background:var(--surface);border:1px solid var(--line);border-left-width:6px;border-radius:10px;padding:14px 16px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:720px){.sev{grid-template-columns:210px minmax(0,1fr)}}
+.sev.P1{border-left-color:var(--p1)}.sev.P2{border-left-color:var(--p2)}.sev.P3{border-left-color:var(--p3)}.sev.P4{border-left-color:var(--p4)}
+.sev-name{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:.8125rem;width:fit-content}
+.pill.P1{background:var(--p1-bg);color:var(--p1)}.pill.P2{background:var(--p2-bg);color:var(--p2)}.pill.P3{background:var(--p3-bg);color:var(--p3)}.pill.P4{background:var(--p4-bg);color:var(--p4)}
+.times{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+@media (min-width:560px){.times{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.time dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)}
+.time dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.sev-note{grid-column:1/-1;color:var(--ink-2);font-size:.9rem}
+.wiz{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;border:0;min-width:0}
+.wiz .pill{margin-top:10px}
+.wiz label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+.wiz label:hover{background:var(--surface-2)}
+.wiz input{margin-top:.3em;width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto}
+.result{border-radius:10px;padding:14px 16px;border:1px solid var(--line);background:var(--surface-2)}
+.result.P1{background:var(--p1-bg)}.result.P2{background:var(--p2-bg)}.result.P3{background:var(--p3-bg)}.result.P4{background:var(--p4-bg)}
+.result strong{font-size:1.1rem}
+.form{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:560px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}.form .full{grid-column:1/-1}}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-weight:600;font-size:.9rem}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--surface);font-family:var(--font-body);font-size:1rem}
+.contact{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0}
+.contact div{border:1px dashed var(--line);border-radius:8px;padding:10px 12px}
+.contact dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)}
+.contact dd{margin:2px 0 0;font-weight:600}
+.note{background:var(--accent-soft);border-radius:8px;padding:12px 14px;font-size:.95rem}
+
+/* Datos */
+.grid3{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:640px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:960px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mini{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.mini h3{font-size:1rem}
+.mini p{color:var(--ink-2);font-size:.95rem}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:680px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+.base{font-size:.75rem;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);display:inline-block}
+.base.reg{background:var(--accent-soft);color:var(--accent);font-weight:600}
+
+/* Incorporación */
+.steps{list-style:none;display:flex;flex-direction:column;gap:0}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding-bottom:16px;position:relative}
+.step::before{content:"";position:absolute;left:21px;top:44px;bottom:2px;width:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.step-n{width:42px;height:42px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-weight:700;background:var(--surface);cursor:pointer;padding:0}
+.step-n[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.step-body{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.step-body h3{font-size:1.05rem;margin-bottom:2px}
+.step-body p{color:var(--ink-2)}
+.progress{height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.progress>span{display:block;height:100%;background:var(--accent);width:0}
+
+/* Políticas */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filters button{border:1px solid var(--line);background:var(--surface);padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:500;min-height:38px}
+.filters button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pols{display:flex;flex-direction:column;gap:8px}
+.pol{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.pol details{border:0;padding:0}
+.pol summary{display:flex;gap:12px;align-items:baseline;padding:12px 14px;color:var(--ink);font-weight:600;list-style:none;margin:0}
+.pol summary::-webkit-details-marker{display:none}
+.pol summary::after{content:"+";margin-left:auto;color:var(--accent);font-size:1.25rem;line-height:1}
+.pol details[open] summary::after{content:"–"}
+.pol .body{padding:0 14px 14px}
+.pol .theme{color:var(--ink-2);font-size:.875rem;font-weight:400}
+.std{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.std span{border:1px solid var(--line);background:var(--surface);padding:4px 10px;border-radius:6px;font-size:.875rem}
+
+/* Búsqueda */
+.results{list-style:none;display:flex;flex-direction:column;gap:8px}
+.results a{display:flex;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.results a:hover{border-color:var(--accent)}
+.results .where{color:var(--accent);font-size:.8125rem;font-weight:600}
+.results .snip{color:var(--ink-2);font-size:.9rem}
+
+footer{color:var(--ink-2);font-size:.85rem;padding-bottom:32px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <p class="eyebrow mono">SOC · WIND</p>
+    <h1>Menú de servicios del SOC</h1>
+    <p class="lead">Elige los servicios que necesitas, revisa en cuánto tiempo respondemos según la gravedad, prepara el reporte de un incidente y consulta cómo cuidamos tus datos.</p>
+    <p class="draft" role="note"><strong>Borrador v0.1 · 2026-12-01</strong><span>Los tiempos, plazos y retenciones marcados como propuestos están pendientes de validación por Legal y por el equipo del SOC. No son compromisos contractuales hasta su aprobación.</span></p>
+    <div class="search">
+      <label for="q" class="sr">Buscar en el menú</label>
+      <input id="q" type="search" placeholder="Buscar: ransomware, retención, vulnerabilidades, MFA…" autocomplete="off">
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Secciones del menú" id="tabs">
+    <a href="#servicios" data-v="servicios">Servicios</a>
+    <a href="#incidentes" data-v="incidentes">Incidentes y tiempos</a>
+    <a href="#datos" data-v="datos">Datos y privacidad</a>
+    <a href="#incorporacion" data-v="incorporacion">Incorporación</a>
+    <a href="#politicas" data-v="politicas">Políticas</a>
+  </nav>
+</header>
+
+<main id="view" tabindex="-1">
+  <div class="wrap"><p class="hint">Cargando el menú…</p></div>
+</main>
+
+<div class="wrap"><footer>Contenido basado en el paquete de políticas del SOC de WIND (POL-SOC-01 a 16) y sus anexos. Referencias: NIST CSF 2.0, NIST SP 800-61 Rev. 3, ISO/IEC 27001:2022, ISO/IEC 27035, MITRE ATT&amp;CK v20, CIS Controls v8.1 y Resolución INDOTEL 126-2021.</footer></div>
+
+<script>
+"use strict";
+
+/* ---------- Datos ---------- */
+const SERVICES = [
+  { id:"monitoreo", name:"Monitoreo y detección", pol:["02","03"],
+    short:"Vigilancia continua de alertas sobre tus firewalls, identidades, equipos y nube.",
+    incluye:[
+      "Alertas de activos críticos monitoreadas de forma continua por personal capacitado",
+      "Revisión de todos los eventos de seguridad al menos una vez por semana",
+      "Reglas de detección versionadas y mapeadas a MITRE ATT&CK",
+      "Cada alerta se cierra con una disposición documentada",
+      "Cobertura por fases: horario extendido con guardia para P1 y P2, luego 24x7x365"
+    ],
+    fuentes:["Firewalls y UTM","Identidad (directorio, Entra ID)","VPN, ZTNA y SASE","EDR / protección de endpoint","DNS y correo","Servidores críticos","Actividad de nube (Azure)"],
+    entrega:["Alertas con disposición documentada","Informe mensual de servicio"] },
+  { id:"respuesta", name:"Respuesta a incidentes", pol:["04","05"],
+    short:"Clasificamos, contenemos y cerramos incidentes con playbooks probados.",
+    incluye:[
+      "Clasificación P1 a P4 con tiempos objetivo de respuesta",
+      "Playbooks para ransomware, credenciales, DDoS, equipos de borde, fuga de datos, fraude de VoIP, malware, phishing y abuso interno",
+      "Contención reversible preautorizada en P1 y P2: aislar un equipo, deshabilitar una cuenta, bloquear indicadores",
+      "Aviso al dueño del activo en un máximo de 15 minutos tras una contención",
+      "Revisión posterior sin culpables en 5 días hábiles tras un P1 o P2"
+    ],
+    fuentes:["Contactos de escalamiento verificados","Acciones de respuesta preautorizadas, acordadas en la incorporación","Dueño designado para cada activo crítico"],
+    entrega:["Línea de tiempo del caso, con acciones y evidencia","Informe de cierre con causa raíz, impacto y medidas","Aviso inmediato de incidentes P1 y P2"] },
+  { id:"vulnerabilidades", name:"Gestión de vulnerabilidades", pol:["07"],
+    short:"Encontramos, priorizamos y verificamos la corrección de vulnerabilidades.",
+    incluye:[
+      "Escaneo automatizado autenticado y no autenticado, como mínimo cada trimestre",
+      "Meta propuesta: superficie externa semanal o continua e interna mensual en activos críticos",
+      "Prioridad según CVSS v4.0, explotación activa (CISA KEV), EPSS, exposición y criticidad",
+      "Plazos recomendados: emergencia 24 h para mitigar y 72 h para corregir; crítica 7 días; alta 15; media 45; baja 90",
+      "Una vulnerabilidad se cierra solo con reescaneo o evidencia de corrección"
+    ],
+    fuentes:["Inventario de activos con dueño y criticidad","Cuentas de escaneo dedicadas y de mínimo privilegio","Rangos IP, dominios y servicios expuestos a Internet"],
+    entrega:["Informe mensual por severidad, antigüedad y tendencia","Plan de remediación priorizado"] },
+  { id:"inteligencia", name:"Inteligencia de amenazas y búsqueda proactiva", pol:["06"],
+    short:"Buscamos amenazas antes de que disparen una alerta y las convertimos en detecciones.",
+    incluye:[
+      "Al menos una búsqueda proactiva (hunt) al mes, basada en hipótesis",
+      "Inteligencia de fuentes confiables: CNCS/CSIRT-RD, INDOTEL, fabricantes y CISA KEV",
+      "Indicadores con fecha de vencimiento y búsqueda retroactiva en los logs retenidos",
+      "Un aviso de explotación activa sobre tecnología cubierta activa el proceso acelerado en un máximo de 4 horas",
+      "Información compartida con etiqueta TLP 2.0"
+    ],
+    fuentes:["Lista de tecnologías y proveedores en uso","Logs retenidos de las fuentes cubiertas"],
+    entrega:["Resumen mensual de amenazas relevantes y acciones tomadas"] },
+  { id:"forense", name:"Forense y evidencia digital", pol:["08"],
+    short:"Preservamos y analizamos evidencia para que sirva ante terceros.",
+    incluye:[
+      "Adquisición por orden de volatilidad, con bloqueo de escritura y hash SHA-256 o superior",
+      "Cadena de custodia con identificador único por evidencia",
+      "Análisis sobre copias, en un entorno aislado y con cada paso documentado",
+      "Evidencia cifrada, con acceso restringido y registrado",
+      "Entrega a autoridades solo a través de Legal"
+    ],
+    fuentes:["Autorización del caso para adquirir evidencia","Contacto de Legal del cliente"],
+    entrega:["Informe forense con alcance, método, hallazgos y limitaciones","Registro de cadena de custodia"] },
+  { id:"reportes", name:"Reportes y métricas", pol:["11","13"],
+    short:"Indicadores claros y sin maquillaje sobre cómo funciona el servicio.",
+    incluye:[
+      "Informe mensual de servicio",
+      "Aviso inmediato de incidentes P1 y P2, según el contrato",
+      "Indicadores: MTTD, MTTA y MTTR por severidad, cobertura de telemetría y vulnerabilidades dentro de plazo",
+      "Revisión mensual de calidad sobre el 5 % de los casos cerrados",
+      "Prohibido cerrar casos o reclasificar severidades solo para mejorar un indicador"
+    ],
+    fuentes:["Destinatarios del informe y del aviso inmediato"],
+    entrega:["Informe mensual de servicio","Aviso inmediato P1 y P2"] }
+];
+
+const SEV = [
+  { k:"P1", name:"Crítica", ind:"Severa", ack:"15 min", tri:"30 min", con:"1 hora", upd:"cada 60 min",
+    esc:"CISO y Dirección General, de inmediato",
+    ex:"Servicio esencial caído o muy degradado, ransomware activo, infraestructura crítica comprometida o fuga confirmada de datos sensibles a gran escala." },
+  { k:"P2", name:"Alta", ind:"Alta", ack:"30 min", tri:"1 hora", con:"4 horas", upd:"cada 2 h",
+    esc:"CISO y Gerente de Operaciones",
+    ex:"Sistema crítico o cuenta privilegiada comprometida, DDoS con degradación parcial, explotación confirmada en un equipo de borde o malware con movimiento lateral." },
+  { k:"P3", name:"Media", ind:"Media", ack:"1 hora", tri:"2 horas", con:"24 horas", upd:"cada 24 h",
+    esc:"Líder del SOC",
+    ex:"Equipo o cuenta comprometida sin propagación, phishing con credenciales entregadas o impacto limitado." },
+  { k:"P4", name:"Baja", ind:"No reportable salvo instrucción de INDOTEL", ack:"8 horas", tri:"2 días hábiles", con:"5 días hábiles", upd:"semanal",
+    esc:"Sin escalamiento adicional",
+    ex:"Actividad sospechosa sin impacto, escaneos o incumplimientos menores." }
+];
+
+const SITUACIONES = [
+  { sev:"P1", t:"Un servicio esencial está caído o muy degradado para muchos usuarios" },
+  { sev:"P1", t:"Hay ransomware activo cifrando equipos o servidores" },
+  { sev:"P1", t:"Se comprometió infraestructura crítica o una cuenta de administración global" },
+  { sev:"P1", t:"Se confirmó una fuga de datos sensibles a gran escala" },
+  { sev:"P2", t:"Un sistema crítico o una cuenta privilegiada está comprometida (confirmado)" },
+  { sev:"P2", t:"Un DDoS degrada parcialmente el servicio" },
+  { sev:"P2", t:"Se confirmó la explotación de una vulnerabilidad en un equipo de borde (VPN, firewall)" },
+  { sev:"P2", t:"Un malware se está moviendo entre equipos" },
+  { sev:"P3", t:"Un equipo o una cuenta está comprometida, sin propagación" },
+  { sev:"P3", t:"Alguien entregó sus credenciales en un phishing" },
+  { sev:"P3", t:"El impacto está limitado a pocos usuarios o sistemas" },
+  { sev:"P4", t:"Actividad sospechosa o escaneos, sin impacto visible" },
+  { sev:"P4", t:"Incumplimiento menor de una política" }
+];
+
+const CATEGORIAS = ["Ransomware","Compromiso de credenciales o cuenta","DDoS","Explotación de equipo de borde","Fuga de datos","Fraude de VoIP","Malware en equipo","Phishing","Abuso interno","Otro / no estoy seguro"];
+
+const PROTEGEMOS = [
+  { t:"Mínimo privilegio y MFA", d:"Cada analista accede solo a lo que su rol requiere. Toda plataforma del SOC exige autenticación multifactor y las cuentas administrativas son nominales." },
+  { t:"Sin contenido de comunicaciones", d:"El SOC no accede ni almacena el contenido de llamadas, mensajes o cargas de aplicación. Una excepción por mandato legal pasa por un procedimiento aprobado por Legal." },
+  { t:"Datos personales con finalidad", d:"Se consultan solo para seguridad y con un caso o alerta asociada. Los campos sensibles se muestran enmascarados y se revelan con justificación registrada." },
+  { t:"Separación entre clientes", d:"Los datos y alertas de cada cliente están separados lógicamente. El aislamiento se prueba al menos una vez al año." },
+  { t:"Registros inmutables y evidencia cifrada", d:"El almacenamiento de logs es inmutable (WORM o equivalente) y la evidencia se guarda cifrada, con accesos registrados." },
+  { t:"Analistas auditados", d:"Las consultas y acciones de cada analista quedan registradas. El Líder del SOC las revisa por muestreo cada mes y Auditoría Interna al menos una vez al año." },
+  { t:"IA con límites", d:"No se envían datos personales ni de clientes a servicios de IA externos, salvo un servicio aprobado con contrato. La IA recomienda; una persona decide." },
+  { t:"Cierre de servicio ordenado", d:"Al terminar el servicio se revocan accesos, se retiran los colectores y los datos se destruyen o se devuelven, con constancia." }
+];
+
+const RETENCION = [
+  { d:"Eventos de seguridad (SIEM)", r:"90 días", m:"12 meses", x:"24 meses", b:"reg", bt:"Mínimo de 1 año regulatorio; el resto propuesto" },
+  { d:"Autenticación e identidad", r:"90 días", m:"12 meses", x:"24 meses", b:"prop", bt:"Propuesto" },
+  { d:"NetFlow / IPFIX", r:"30 días (detallado)", m:"90 días", x:"Resumen de 12 meses", b:"prop", bt:"Propuesto" },
+  { d:"Capturas de paquetes (PCAP)", r:"7 días", m:"30 días, solo en casos", x:"No", b:"prop", bt:"Propuesto" },
+  { d:"Alertas y casos de incidentes", r:"12 meses", m:"5 años", x:"—", b:"prop", bt:"Propuesto" },
+  { d:"Evidencia forense", r:"—", m:"Cierre del caso + 5 años (P1 y P2)", x:"—", b:"prop", bt:"Propuesto" },
+  { d:"Reportes y comunicaciones regulatorias", r:"—", m:"5 años", x:"—", b:"prop", bt:"Propuesto" },
+  { d:"Informes de vulnerabilidades y pruebas de intrusión", r:"—", m:"5 años", x:"—", b:"prop", bt:"Propuesto" },
+  { d:"Registros de acceso a plataformas del SOC", r:"90 días", m:"12 meses", x:"—", b:"prop", bt:"Propuesto" }
+];
+
+const PASOS = [
+  { t:"Alcance y activos", d:"Definimos qué sistemas, sedes y servicios cubre el SOC, con su dueño y su criticidad." },
+  { t:"Fuentes de log", d:"Conectamos y validamos cada fuente en un registro con dueño, método de envío, formato y criticidad." },
+  { t:"Contactos y escalamiento", d:"Armamos el árbol de llamadas. Los contactos se verifican cada trimestre y se prueban cada 6 meses." },
+  { t:"Severidades acordadas", d:"Ajustamos los criterios P1 a P4 a tu negocio para que ambos hablemos de lo mismo." },
+  { t:"Acciones preautorizadas", d:"Acordamos qué contenciones reversibles puede ejecutar el SOC sin esperar aprobación y cuáles requieren tu visto bueno." },
+  { t:"Responsables y criterios de aceptación", d:"Se firma quién hace qué (RACI) y qué debe cumplirse para dar el servicio por entregado." },
+  { t:"Afinación de 30 días", d:"Durante el primer mes ajustamos reglas y reducimos falsos positivos con tu retroalimentación." }
+];
+
+const TEMAS = {
+  a:"Detectar y responder", b:"Notificación y cumplimiento", c:"Exposición y pruebas", d:"Evidencia y datos", e:"Servicio y resiliencia"
+};
+const POLITICAS = [
+  { id:"01", t:"Gobierno, mandato y catálogo de servicios", th:"b", pts:["Mandato del SOC aprobado por escrito por la Dirección General","Comité de Ciberseguridad, Equipo de Respuesta y enlace con INDOTEL","SOC separado de la operación de redes"] },
+  { id:"02", t:"Telemetría y gestión de registros", th:"a", pts:["Cada fuente de log con dueño, formato y criticidad","Hora sincronizada (desviación máxima de 1 segundo) y registros inmutables","Retención de eventos de seguridad de al menos 1 año y revisión semanal","Alerta si una fuente crítica deja de reportar por más de 15 minutos"] },
+  { id:"03", t:"Monitoreo, detección e ingeniería de detección", th:"a", pts:["Alertas de activos críticos monitoreadas de forma continua","Reglas versionadas, revisadas por pares y con falsos positivos medidos","Mapa de cobertura ATT&CK revisado dentro de 60 días de cada versión mayor","Detecciones críticas probadas cada 6 meses"] },
+  { id:"04", t:"Gestión de incidentes de seguridad", th:"a", pts:["Modelo de NIST SP 800-61 Rev. 3 e ISO/IEC 27035","Severidad P1 a P4 y playbooks para las amenazas más probables","Revisión posterior sin culpables en 5 días hábiles tras un P1 o P2","Ejercicios de mesa cada 6 meses"] },
+  { id:"05", t:"Notificación, comunicación y escalamiento", th:"b", pts:["Reporte a INDOTEL en 2 h (Severa), 3 h (Alta) y 4 h (Media) desde la detección, para incidentes en la red de WIND","Notificación a afectados en 72 h e informe posterior en 48 h tras la resolución","Un único enlace regulatorio, con suplente designado","Información compartida con etiqueta TLP 2.0"] },
+  { id:"06", t:"Inteligencia de amenazas y threat hunting", th:"a", pts:["Al menos un hunt por mes basado en hipótesis","Inteligencia de fuentes confiables, con ATT&CK y STIX/TAXII 2.1","Aviso de explotación activa atendido en un máximo de 4 horas"] },
+  { id:"07", t:"Gestión de vulnerabilidades y exposición", th:"c", pts:["Escaneo autenticado y no autenticado, mínimo trimestral","Prioridad por CVSS v4.0, CISA KEV, EPSS, exposición y criticidad","Cierre solo con reescaneo o evidencia de corrección","Canal para recibir reportes de terceros, con acuse en 3 días hábiles"] },
+  { id:"08", t:"Forense digital, evidencia y cadena de custodia", th:"d", pts:["Cadena de custodia con ID único y hash SHA-256 o superior","Análisis sobre copias en un entorno aislado","Evidencia de P1 y P2 conservada 5 años","Entrega a autoridades solo a través de Legal"] },
+  { id:"09", t:"Acceso privilegiado, protección de datos y ética", th:"d", pts:["Mínimo privilegio y MFA en todas las plataformas del SOC","Datos personales solo con un caso asociado y enmascarados por defecto","El SOC no accede ni almacena contenido de comunicaciones","Consultas de analistas registradas y auditadas"] },
+  { id:"10", t:"Continuidad y resiliencia del SOC", th:"e", pts:["Objetivos propuestos: detección mínima restablecida en 2 h y plataforma completa en 4 h","Pérdida máxima de logs por interrupción: 15 minutos","Respaldos inmutables y procedimiento para operar sin SIEM","Prueba anual de restauración"] },
+  { id:"11", t:"Niveles de servicio, métricas y mejora continua", th:"b", pts:["Tiempos objetivo por severidad","Métricas calculadas cada mes y reportadas cada trimestre a INDOTEL","Revisión mensual del 5 % de los casos cerrados","Prohibido manipular casos o severidades para mejorar un indicador"] },
+  { id:"12", t:"Personal, competencias, turnos y bienestar", th:"e", pts:["Roles con perfil y competencias mínimas","Cobertura por fases hacia 24x7x365","Meta interna de 40 horas de formación por persona al año","Traspaso de turno documentado"] },
+  { id:"13", t:"SOC como servicio (SOCaaS) y terceros", th:"e", pts:["Incorporación estructurada y 30 días de afinación","Contrato con SLA medibles, derecho de auditoría y salida con devolución o destrucción de datos","Datos y alertas de cada cliente separados lógicamente","Proveedores del SOC evaluados por riesgo cada año"] },
+  { id:"14", t:"Cambios, configuración y seguridad de la plataforma", th:"e", pts:["Hardening verificado cada trimestre","Cambios con revisión por pares, prueba y aprobación","Secretos en bóveda con rotación al menos cada 90 días","Automatización por niveles: las acciones destructivas no se automatizan"] },
+  { id:"15", t:"Pruebas de seguridad, reglas de enganche y evidencia", th:"c", pts:["Pruebas de intrusión al menos cada 2 años (meta propuesta: anual)","Realizadas por expertos independientes","Carta de autorización firmada y reglas de enganche por cada prueba","Los hallazgos entran al proceso de vulnerabilidades"] },
+  { id:"16", t:"IA y automatización en el SOC", th:"d", pts:["Todo uso de IA inventariado y aprobado por el CISO y Legal","Sin datos personales ni de clientes hacia IA externa, salvo servicio aprobado por contrato","La IA recomienda; las decisiones críticas las toma una persona"] }
+];
+
+const ESTANDARES = ["NIST CSF 2.0","NIST SP 800-61 Rev. 3","ISO/IEC 27001:2022","ISO/IEC 27035","MITRE ATT&CK v20","CIS Controls v8.1","Res. INDOTEL 126-2021"];
+
+/* ---------- Utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const VIEWS = ["servicios","incidentes","datos","incorporacion","politicas"];
+const view = $("#view");
+const search = $("#q");
+
+const sel = new Set(["monitoreo","respuesta"]);
+const wiz = new Set();
+const done = new Set();
+let polFilter = "todas";
+const fm = { titulo:"", desc:"", categoria:CATEGORIAS[0], activo:"", inicio:"", servicio:"No sé", afectados:"", contacto:"" };
+
+function current() {
+  const h = location.hash.slice(1);
+  return VIEWS.includes(h) ? h : "servicios";
+}
+
+async function copyFrom(ta, btn) {
+  const original = btn.textContent;
+  try {
+    await navigator.clipboard.writeText(ta.value);
+    btn.textContent = "Copiado";
+  } catch (e) {
+    ta.focus(); ta.select();
+    btn.textContent = "Selecciona y copia con Ctrl+C";
+  }
+  setTimeout(() => { btn.textContent = original; }, 2200);
+}
+
+/* ---------- Vista: Servicios ---------- */
+function cardHTML(s) {
+  const on = sel.has(s.id);
+  return `<article class="card" id="c-${s.id}">
+    <div class="card-head">
+      <div>
+        <h3>${s.name}</h3>
+        <div class="tags">${s.pol.map(p => `<span class="mono tag">POL-SOC-${p}</span>`).join("")}</div>
+      </div>
+      <button type="button" class="btn" data-add="${s.id}" aria-pressed="${on}">${on ? "Agregado" : "Agregar"}</button>
+    </div>
+    <p>${s.short}</p>
+    <ul class="checks">${s.incluye.map(i => `<li>${i}</li>`).join("")}</ul>
+    <details>
+      <summary>Qué necesitamos de ti y qué recibes</summary>
+      <div class="two">
+        <div><h4>Necesitamos</h4><ul>${s.fuentes.map(i => `<li>${i}</li>`).join("")}</ul></div>
+        <div><h4>Recibes</h4><ul>${s.entrega.map(i => `<li>${i}</li>`).join("")}</ul></div>
+      </div>
+    </details>
+  </article>`;
+}
+
+function requestText() {
+  const items = SERVICES.filter(s => sel.has(s.id));
+  if (!items.length) return "";
+  const uniq = arr => Array.from(new Set(arr));
+  return [
+    "SOLICITUD DE SERVICIOS SOC WIND (borrador)",
+    "",
+    "Servicios de interés:",
+    ...items.map(s => "- " + s.name),
+    "",
+    "Lo que necesitaremos de tu lado:",
+    ...uniq(items.flatMap(s => s.fuentes)).map(n => "- " + n),
+    "",
+    "Lo que recibirás:",
+    ...uniq(items.flatMap(s => s.entrega)).map(n => "- " + n)
+  ].join("\n");
+}
+
+function updatePanel() {
+  const items = SERVICES.filter(s => sel.has(s.id));
+  $("#req-count").textContent = items.length === 1 ? "1 servicio elegido" : items.length + " servicios elegidos";
+  $("#req-chips").innerHTML = items.length
+    ? items.map(s => `<span class="chip">${s.name}</span>`).join("")
+    : `<p class="empty">Aún no eliges servicios. Usa «Agregar» en las tarjetas.</p>`;
+  $("#req-text").value = requestText();
+  $("#req-copy").disabled = !items.length;
+  $$("[data-add]").forEach(b => {
+    const on = sel.has(b.dataset.add);
+    b.setAttribute("aria-pressed", String(on));
+    b.textContent = on ? "Agregado" : "Agregar";
+  });
+}
+
+function renderServicios() {
+  view.innerHTML = `<div class="wrap">
+    <div class="view-head">
+      <h2>Servicios</h2>
+      <p class="sub">Seis servicios que se pueden contratar por separado o en conjunto. Marca los que te interesan y arma tu solicitud.</p>
+    </div>
+    <div class="split">
+      <div class="cards">${SERVICES.map(cardHTML).join("")}</div>
+      <aside class="panel sticky" aria-labelledby="req-h">
+        <h3 id="req-h">Mi solicitud</h3>
+        <p class="hint">Selección de ejemplo ya cargada: cámbiala a tu gusto.</p>
+        <p id="req-count" class="mono"></p>
+        <div id="req-chips" class="chips"></div>
+        <label for="req-text" class="mono">Resumen para compartir</label>
+        <textarea id="req-text" rows="12" readonly></textarea>
+        <button type="button" id="req-copy" class="btn solid">Copiar resumen</button>
+        <p class="hint">Esto no envía nada. Copia el texto y compártelo con tu contacto en WIND.</p>
+      </aside>
+    </div>
+  </div>`;
+  $$("[data-add]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.add;
+    if (sel.has(id)) sel.delete(id); else sel.add(id);
+    updatePanel();
+  }));
+  $("#req-copy").addEventListener("click", e => copyFrom($("#req-text"), e.currentTarget));
+  updatePanel();
+}
+
+/* ---------- Vista: Incidentes ---------- */
+function sevHTML(s) {
+  return `<article class="sev ${s.k}">
+    <div class="sev-name">
+      <span class="pill ${s.k}">${s.k} · ${s.name}</span>
+      <span class="hint">Equivale a INDOTEL: ${s.ind}</span>
+    </div>
+    <dl class="times">
+      <div class="time"><dt>Reconocemos</dt><dd>≤ ${s.ack}</dd></div>
+      <div class="time"><dt>Analizamos</dt><dd>≤ ${s.tri}</dd></div>
+      <div class="time"><dt>Iniciamos contención</dt><dd>≤ ${s.con}</dd></div>
+      <div class="time"><dt>Te actualizamos</dt><dd>${s.upd}</dd></div>
+    </dl>
+    <p class="sev-note"><strong>Ejemplos:</strong> ${s.ex}<br><strong>Escalamiento interno:</strong> ${s.esc}.</p>
+  </article>`;
+}
+
+function suggestedSeverity() {
+  for (const k of ["P1","P2","P3","P4"]) {
+    if (SITUACIONES.some(x => x.sev === k && wiz.has(x.t))) return SEV.find(s => s.k === k);
+  }
+  return null;
+}
+
+function reportText() {
+  const sv = suggestedSeverity();
+  const fecha = fm.inicio ? fm.inicio.replace("T", " ") : "(sin indicar)";
+  const v = x => (x && String(x).trim()) ? String(x).trim() : "(sin indicar)";
+  return [
+    "REPORTE DE INCIDENTE (borrador del cliente)",
+    "",
+    "Título: " + v(fm.titulo),
+    "Descripción e impacto: " + v(fm.desc),
+    "Categoría: " + fm.categoria,
+    "Activo o plataforma afectada: " + v(fm.activo),
+    "Inicio (fecha y hora local): " + fecha,
+    "Afectación de servicio: " + fm.servicio,
+    "Usuarios o clientes afectados: " + v(fm.afectados),
+    "Severidad estimada por el cliente: " + (sv ? sv.k + " " + sv.name : "(sin estimar)"),
+    "Contacto para seguimiento: " + v(fm.contacto),
+    "",
+    "El SOC asigna el identificador del caso y confirma la severidad al recibir este reporte."
+  ].join("\n");
+}
+
+function updateWizard() {
+  const sv = suggestedSeverity();
+  const box = $("#wiz-result");
+  if (sv) {
+    box.className = "result " + sv.k;
+    box.innerHTML = `<strong>Severidad sugerida: ${sv.k} ${sv.name}</strong>
+      <p>Reconocemos en ≤ ${sv.ack}, analizamos en ≤ ${sv.tri} e iniciamos la contención en ≤ ${sv.con}. Cuenta la situación más grave que marcaste.</p>`;
+  } else {
+    box.className = "result";
+    box.innerHTML = `<strong>Marca lo que observas</strong><p>Te sugerimos una severidad según la situación más grave que marques.</p>`;
+  }
+  const ta = $("#rep-text");
+  if (ta) ta.value = reportText();
+}
+
+function renderIncidentes() {
+  const groups = SEV.map(s => `<span class="pill ${s.k}">${s.k} · ${s.name}</span>` +
+    SITUACIONES.filter(x => x.sev === s.k).map((x, i) => {
+      const id = `w-${s.k}-${i}`;
+      return `<label for="${id}"><input type="checkbox" id="${id}" data-t="${x.t}" ${wiz.has(x.t) ? "checked" : ""}><span>${x.t}</span></label>`;
+    }).join("")).join("");
+
+  view.innerHTML = `<div class="wrap stack">
+    <div class="view-head">
+      <h2>Incidentes y tiempos de respuesta</h2>
+      <p class="sub">Estos son los tiempos objetivo propuestos desde que recibimos la alerta o tu reporte. Los valores finales se acuerdan en el contrato.</p>
+    </div>
+    <section aria-label="Tiempos por severidad" class="stack">${SEV.map(sevHTML).join("")}</section>
+
+    <div class="split">
+      <section class="stack" aria-labelledby="wiz-h">
+        <h3 id="wiz-h" class="h3-lg">¿Qué severidad tiene tu caso?</h3>
+        <fieldset class="wiz" aria-label="Situaciones observadas">${groups}</fieldset>
+        <div id="wiz-result" class="result" role="status" aria-live="polite"></div>
+        <p class="hint">Es una orientación. El SOC confirma la severidad al recibir el caso y puede subirla o bajarla con nueva información.</p>
+      </section>
+      <aside class="panel" aria-labelledby="ct-h">
+        <h3 id="ct-h">Cómo contactar al SOC</h3>
+        <dl class="contact">
+          <div><dt>Teléfono</dt><dd>Por definir</dd></div>
+          <div><dt>Correo</dt><dd>Por definir</dd></div>
+          <div><dt>Portal</dt><dd>Por definir</dd></div>
+        </dl>
+        <p class="hint">Los canales de contacto se publican al aprobar el servicio.</p>
+        <p class="note"><strong>Incidentes en la red de WIND.</strong> Se reportan a INDOTEL en 2 h (P1), 3 h (P2) y 4 h (P3, si supera el umbral) desde la detección, según la Resolución 126-2021. Los umbrales están pendientes de validación por Legal. Si eres una entidad regulada, tu contrato refleja tus propias obligaciones de notificación.</p>
+      </aside>
+    </div>
+
+    <section class="panel" aria-labelledby="rep-h">
+      <h3 id="rep-h" class="h3-lg">Prepara el reporte de tu incidente</h3>
+      <p class="hint">Reúne lo que el SOC necesita para empezar. Lo que escribas se queda en esta página y no se envía.</p>
+      <div class="form">
+        <div class="field full"><label for="f-titulo">Título</label><input id="f-titulo" type="text" placeholder="Ej.: Equipos del área de ventas con archivos cifrados"></div>
+        <div class="field full"><label for="f-desc">Descripción e impacto</label><textarea id="f-desc" rows="3" style="font-family:var(--font-body);font-size:1rem" placeholder="Qué ocurrió, qué ves y qué se afecta"></textarea></div>
+        <div class="field"><label for="f-cat">Categoría</label><select id="f-cat">${CATEGORIAS.map(c => `<option>${c}</option>`).join("")}</select></div>
+        <div class="field"><label for="f-activo">Activo o plataforma afectada</label><input id="f-activo" type="text" placeholder="Servidor, firewall, aplicación…"></div>
+        <div class="field"><label for="f-inicio">Inicio (fecha y hora)</label><input id="f-inicio" type="datetime-local"></div>
+        <div class="field"><label for="f-serv">¿Hay afectación de servicio?</label><select id="f-serv"><option>No sé</option><option>Sí</option><option>No</option></select></div>
+        <div class="field"><label for="f-afect">Usuarios o clientes afectados</label><input id="f-afect" type="text" inputmode="numeric" placeholder="Cantidad aproximada"></div>
+        <div class="field"><label for="f-cont">Contacto para seguimiento</label><input id="f-cont" type="text" placeholder="Nombre y teléfono"></div>
+      </div>
+      <label for="rep-text" class="mono">Texto del reporte</label>
+      <textarea id="rep-text" rows="13" readonly></textarea>
+      <div><button type="button" id="rep-copy" class="btn solid">Copiar reporte</button></div>
+    </section>
+  </div>`;
+
+  $$(".wiz input[type=checkbox]").forEach(cb => cb.addEventListener("change", () => {
+    if (cb.checked) wiz.add(cb.dataset.t); else wiz.delete(cb.dataset.t);
+    updateWizard();
+  }));
+  const bind = (id, key) => {
+    const el = $(id);
+    el.value = fm[key];
+    const upd = () => { fm[key] = el.value; updateWizard(); };
+    el.addEventListener("input", upd);
+    el.addEventListener("change", upd);
+  };
+  bind("#f-titulo","titulo"); bind("#f-desc","desc"); bind("#f-cat","categoria"); bind("#f-activo","activo");
+  bind("#f-inicio","inicio"); bind("#f-serv","servicio"); bind("#f-afect","afectados"); bind("#f-cont","contacto");
+  $("#rep-copy").addEventListener("click", e => copyFrom($("#rep-text"), e.currentTarget));
+  updateWizard();
+}
+
+/* ---------- Vista: Datos ---------- */
+function renderDatos() {
+  view.innerHTML = `<div class="wrap stack">
+    <div class="view-head">
+      <h2>Datos y privacidad</h2>
+      <p class="sub">El SOC ve mucho de tu operación. Estas son las reglas que limitan lo que puede hacer con ello.</p>
+    </div>
+    <section class="grid3" aria-label="Cómo protegemos tus datos">
+      ${PROTEGEMOS.map(p => `<article class="mini"><h3>${p.t}</h3><p>${p.d}</p></article>`).join("")}
+    </section>
+    <section class="stack" aria-labelledby="ret-h">
+      <h3 id="ret-h" class="h3-lg">Cuánto tiempo guardamos cada dato</h3>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Tabla de retención, desplazable en horizontal">
+        <table>
+          <thead><tr><th>Dato</th><th>Búsqueda rápida</th><th>Retención mínima</th><th>Archivo extendido</th><th>Base</th></tr></thead>
+          <tbody>${RETENCION.map(r => `<tr><td>${r.d}</td><td>${r.r}</td><td><strong>${r.m}</strong></td><td>${r.x}</td><td><span class="base ${r.b}">${r.bt}</span></td></tr>`).join("")}</tbody>
+        </table>
+      </div>
+      <p class="hint">Al vencer el plazo, el dato se destruye de forma segura y se registra la destrucción. Una retención legal (<em>legal hold</em>) suspende cualquier destrucción. Los plazos de datos personales se concilian con la Ley 172-13 y el principio de minimización.</p>
+    </section>
+    <p class="note"><strong>Clientes regulados.</strong> Si eres una entidad supervisada (por ejemplo del sector financiero), el contrato refleja tus obligaciones de notificación y coordinación sectorial.</p>
+  </div>`;
+}
+
+/* ---------- Vista: Incorporación ---------- */
+function updateProgress() {
+  const n = done.size;
+  $("#prog-text").textContent = `${n} de ${PASOS.length} pasos listos`;
+  $("#prog-bar").style.width = Math.round(n / PASOS.length * 100) + "%";
+  $$("[data-step]").forEach(b => {
+    const i = Number(b.dataset.step);
+    const on = done.has(i);
+    b.setAttribute("aria-pressed", String(on));
+    b.textContent = on ? "✓" : String(i + 1);
+  });
+}
+function renderIncorporacion() {
+  view.innerHTML = `<div class="wrap">
+    <div class="view-head">
+      <h2>Incorporación</h2>
+      <p class="sub">Siete pasos desde el contrato hasta un servicio afinado. Marca cada paso cuando tengas lo necesario de tu lado.</p>
+    </div>
+    <div class="split">
+      <ol class="steps" aria-label="Pasos de incorporación">
+        ${PASOS.map((p, i) => `<li class="step">
+          <button type="button" class="step-n" data-step="${i}" aria-pressed="false" aria-label="Marcar listo el paso ${i + 1}: ${p.t}">${i + 1}</button>
+          <div class="step-body"><h3>${p.t}</h3><p>${p.d}</p></div>
+        </li>`).join("")}
+      </ol>
+      <aside class="panel sticky" aria-labelledby="pg-h">
+        <h3 id="pg-h">Tu avance</h3>
+        <div class="progress" aria-hidden="true"><span id="prog-bar"></span></div>
+        <p id="prog-text" class="mono" role="status" aria-live="polite"></p>
+        <p class="hint">Los primeros 30 días son de afinación: es normal ajustar reglas y severidades mientras el SOC conoce tu entorno.</p>
+      </aside>
+    </div>
+  </div>`;
+  $$("[data-step]").forEach(b => b.addEventListener("click", () => {
+    const n = Number(b.dataset.step);
+    if (done.has(n)) done.delete(n); else done.add(n);
+    updateProgress();
+  }));
+  updateProgress();
+}
+
+/* ---------- Vista: Políticas ---------- */
+function polHTML(p) {
+  return `<article class="pol"><details>
+    <summary><span class="mono tag">POL-SOC-${p.id}</span><span>${p.t}<br><span class="theme">${TEMAS[p.th]}</span></span></summary>
+    <div class="body"><ul class="checks">${p.pts.map(x => `<li>${x}</li>`).join("")}</ul></div>
+  </details></article>`;
+}
+function renderPoliticas() {
+  const chips = [["todas","Todas"], ...Object.entries(TEMAS)];
+  view.innerHTML = `<div class="wrap">
+    <div class="view-head">
+      <h2>Políticas que respaldan el servicio</h2>
+      <p class="sub">Dieciséis políticas del SOC. Abre una para ver sus compromisos principales.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filtrar por tema">
+      ${chips.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${polFilter === k}">${l}</button>`).join("")}
+    </div>
+    <div class="pols" id="pol-list"></div>
+    <h3 style="margin-top:28px;font-size:1.05rem">Estándares de referencia</h3>
+    <div class="std">${ESTANDARES.map(e => `<span>${e}</span>`).join("")}</div>
+  </div>`;
+  const list = $("#pol-list");
+  const paint = () => {
+    list.innerHTML = POLITICAS.filter(p => polFilter === "todas" || p.th === polFilter).map(polHTML).join("");
+    $$("[data-f]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === polFilter)));
+  };
+  $$("[data-f]").forEach(b => b.addEventListener("click", () => { polFilter = b.dataset.f; paint(); }));
+  paint();
+}
+
+/* ---------- Búsqueda ---------- */
+const INDEX = [];
+SERVICES.forEach(s => INDEX.push({ v:"servicios", where:"Servicio", t:s.name, x:[s.short, ...s.incluye, ...s.fuentes, ...s.entrega].join(" · ") }));
+SEV.forEach(s => INDEX.push({ v:"incidentes", where:"Tiempos de respuesta", t:`${s.k} ${s.name}`, x:`Reconocemos en ${s.ack}, analizamos en ${s.tri}, contenemos en ${s.con}. ${s.ex}` }));
+SITUACIONES.forEach(s => INDEX.push({ v:"incidentes", where:"¿Qué severidad es?", t:s.t, x:`Severidad sugerida ${s.sev}` }));
+CATEGORIAS.forEach(c => INDEX.push({ v:"incidentes", where:"Reporte de incidente", t:c, x:"Categoría disponible al preparar el reporte" }));
+PROTEGEMOS.forEach(p => INDEX.push({ v:"datos", where:"Datos y privacidad", t:p.t, x:p.d }));
+RETENCION.forEach(r => INDEX.push({ v:"datos", where:"Retención", t:r.d, x:`Búsqueda rápida ${r.r}. Retención mínima ${r.m}. Archivo ${r.x}.` }));
+PASOS.forEach((p, i) => INDEX.push({ v:"incorporacion", where:"Incorporación, paso " + (i + 1), t:p.t, x:p.d }));
+POLITICAS.forEach(p => INDEX.push({ v:"politicas", where:"POL-SOC-" + p.id, t:p.t, x:p.pts.join(" · ") }));
+INDEX.forEach(e => { e.n = norm(e.t + " " + e.x); });
+
+function renderSearch(q) {
+  const terms = norm(q).split(/\s+/).filter(Boolean);
+  const hits = INDEX.filter(e => terms.every(t => e.n.includes(t))).slice(0, 30);
+  view.innerHTML = `<div class="wrap stack">
+    <div class="view-head">
+      <h2>Resultados</h2>
+      <p class="sub" id="res-sub"></p>
+    </div>
+    <ul class="results" id="res-list"></ul>
+  </div>`;
+  $("#res-sub").textContent = hits.length
+    ? `${hits.length} ${hits.length === 1 ? "resultado" : "resultados"} para «${q}»`
+    : `Sin resultados para «${q}». Prueba con otra palabra, por ejemplo «incidente», «logs» o «MFA».`;
+  const ul = $("#res-list");
+  hits.forEach(e => {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = "#" + e.v;
+    const w = document.createElement("span"); w.className = "where"; w.textContent = e.where;
+    const t = document.createElement("strong"); t.textContent = e.t;
+    const s = document.createElement("span"); s.className = "snip"; s.textContent = e.x.length > 150 ? e.x.slice(0, 147) + "…" : e.x;
+    a.append(w, t, s);
+    a.addEventListener("click", () => {
+      search.value = "";
+      if (location.hash.slice(1) === e.v) setTimeout(render, 0);
+    });
+    li.appendChild(a);
+    ul.appendChild(li);
+  });
+}
+
+/* ---------- Enrutado ---------- */
+const RENDER = { servicios:renderServicios, incidentes:renderIncidentes, datos:renderDatos, incorporacion:renderIncorporacion, politicas:renderPoliticas };
+function setTabs(v) {
+  $$("#tabs a").forEach(a => {
+    if (a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+}
+function render() {
+  const q = search.value.trim();
+  if (q.length >= 2) { setTabs(null); renderSearch(q); return; }
+  const v = current();
+  setTabs(v);
+  RENDER[v]();
+}
+window.addEventListener("hashchange", () => { search.value = ""; render(); window.scrollTo(0, 0); });
+search.addEventListener("input", render);
+search.addEventListener("keydown", e => { if (e.key === "Escape") { search.value = ""; render(); } });
+render();
+</script>
+</body>
+</html>
